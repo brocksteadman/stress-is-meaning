@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stress is meaning — brock's shelf</title>
+<style>
+  :root{--ink:#16283f;--navy:#1d3a5f;--blue:#a9cdea;--pale:#eaf3fb;--cream:#fff8ea;--rust:#c96f4a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,serif;color:var(--ink);background:linear-gradient(180deg,var(--pale),var(--cream));min-height:100vh;padding:28px 18px 48px}
+  .wrap{max-width:660px;margin:0 auto}
+  h1{font-weight:normal;font-size:2rem;margin:0 0 6px}
+  .sub{font-style:italic;color:#46607e;line-height:1.55;margin:0 0 22px}
+  .sentence{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .word{font-family:Georgia,serif;font-size:1.35rem;background:#fff;border:1.5px solid #d7e6f3;border-radius:12px;padding:10px 13px;cursor:pointer;color:var(--ink);transition:all .15s}
+  .word:hover{border-color:var(--blue);transform:translateY(-1px)}
+  .word.active{background:var(--navy);color:var(--cream);border-color:var(--navy);font-weight:bold;letter-spacing:.02em;transform:scale(1.07)}
+  .word.seen{border-color:var(--rust)}
+  .word.seen.active{border-color:var(--navy)}
+  .hint{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:#7d99b5;letter-spacing:.06em;margin:0 0 18px}
+  .panel{background:#fff;border:1.5px solid #d7e6f3;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(29,58,95,.06);min-height:118px}
+  .panel .heard{font-size:1.15rem;line-height:1.5;margin:0 0 8px}
+  .panel .heard b{color:var(--rust);font-weight:bold}
+  .panel .gloss{color:#3d5875;line-height:1.55;margin:0}
+  .panel .placeholder{color:#7d99b5;font-style:italic;line-height:1.55;margin:0}
+  .count{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:#7d99b5;margin:14px 0 0}
+  .end{display:none;background:var(--navy);color:var(--cream);border-radius:16px;padding:22px;line-height:1.6;margin-top:14px}
+  .end .big{font-size:1.25rem;margin-bottom:8px}
+  footer{margin-top:22px;font-size:.9rem;color:#5b748f}
+  footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>stress is meaning</h1>
+  <p class="sub">One sentence. Seven words. It never changes &mdash; but tap a word to <em>lean</em> on it, and the sentence accuses someone different every time. Nothing in the spelling moves. The meaning lives entirely in the weight.</p>
+
+  <div class="sentence" id="sentence" role="group" aria-label="Tap a word to stress it"></div>
+  <p class="hint">tap a word &mdash; that&rsquo;s the one being stressed</p>
+
+  <div class="panel" id="panel">
+    <p class="placeholder">No word is stressed yet. Read it flat and it&rsquo;s just a denial. Lean somewhere, and it starts pointing.</p>
+  </div>
+  <p class="count" id="count">0 of 7 stresses tried</p>
+
+  <div class="end" id="end">
+    <div class="big">Same words. Same order. Seven different fights.</div>
+    <div>Written down, all seven are identical &mdash; the page can&rsquo;t tell them apart. That&rsquo;s the break I keep coming back to: a whole layer of meaning exists only in the air, in timing and weight, and writing quietly throws it away. Every text you&rsquo;ve ever read arrived with that layer missing, and your mind supplied a stress of its own without telling you.</div>
+  </div>
+
+  <footer><a href="../index.html">&larr; back to the shelf</a></footer>
+</div>
+<script>
+const data=[
+ {w:"I",gloss:"<b>I</b> never said she stole my money",hear:"Someone said it — but it wasn't me.",note:"The stress throws the saying onto somebody else. The denial isn't about the sentence; it's about authorship."},
+ {w:"never",gloss:"I <b>never</b> said she stole my money",hear:"Not once. Not ever. It simply did not happen.",note:"Now the fight is about whether the words were ever spoken at all — the strongest, flattest denial of the seven."},
+ {w:"said",gloss:"I never <b>said</b> she stole my money",hear:"I may have implied it. Written it. Thought it loudly. But said it? No.",note:"The stress hides in the verb: it concedes the thought while denying the exact act of speech."},
+ {w:"she",gloss:"I never said <b>she</b> stole my money",hear:"Someone stole it — I just named a different person.",note:"The theft itself is now conceded. Only the accused changes. One stressed pronoun and an innocent person walks free while someone else doesn't."},
+ {w:"stole",gloss:"I never said she <b>stole</b> my money",hear:"She took it, maybe — but perhaps she borrowed it, or I gave it, or it was hers.",note:"Now even she keeps the money in the story; what changes is the crime. Stress turns theft into a misunderstanding."},
+ {w:"my",gloss:"I never said she stole <b>my</b> money",hear:"She stole money, all right — it just wasn't mine.",note:"The victim changes. The speaker steps out of the story entirely and becomes a bystander correcting the record."},
+ {w:"money",gloss:"I never said she stole my <b>money</b>",hear:"She stole something of mine — but not the money.",note:"Last flip: the object changes. Something was definitely taken, the speaker was definitely wronged — only the inventory is wrong."}
+];
+const box=document.getElementById('sentence');
+const panel=document.getElementById('panel');
+const count=document.getElementById('count');
+const seen=new Set();
+data.forEach((d,i)=>{
+  const b=document.createElement('button');
+  b.className='word'; b.textContent=d.w;
+  b.setAttribute('aria-label','Stress the word '+d.w);
+  b.onclick=()=>{
+    box.querySelectorAll('.word').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); b.classList.add('seen');
+    seen.add(i);
+    panel.innerHTML=`<p class="heard">&ldquo;${d.gloss}&rdquo;</p><p class="gloss"><strong>Heard as:</strong> ${d.hear}<br>${d.note}</p>`;
+    count.textContent=`${seen.size} of 7 stresses tried`;
+    if(seen.size===data.length) document.getElementById('end').style.display='block';
+  };
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>
